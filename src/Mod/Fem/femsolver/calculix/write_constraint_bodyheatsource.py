@@ -93,8 +93,15 @@ def write_constraint(f, femobj, bodyheatsource_obj, ccxwriter):
     if bodyheatsource_obj.Mode == "Dissipation Rate":
         heat = bodyheatsource_obj.DissipationRate * density
     elif bodyheatsource_obj.Mode == "Total Power":
-        volume = ref_feat.getSubObject(ref_sub_obj).Volume
-        heat = bodyheatsource_obj.TotalPower / FreeCAD.Units.Quantity(volume, "mm^3")
+        ref_shape = ref_feat.getSubObject(ref_sub_obj)
+        if ref_shape.ShapeType == "Face":
+            # 2D planar analysis, the heat source acts on a face domain
+            # the power is distributed over the area (per unit thickness)
+            area = ref_shape.Area
+            heat = bodyheatsource_obj.TotalPower / FreeCAD.Units.Quantity(area, "mm^2")
+        else:
+            volume = ref_shape.Volume
+            heat = bodyheatsource_obj.TotalPower / FreeCAD.Units.Quantity(volume, "mm^3")
     # write to file
     if bodyheatsource_obj.EnableAmplitude:
         f.write(f"*DFLUX, AMPLITUDE={bodyheatsource_obj.Name}\n")

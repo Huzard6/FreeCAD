@@ -1,0 +1,73 @@
+{
+  "tests": [
+    {
+      "name": "build_analysis",
+      "status": "OK",
+      "info": {
+        "model_space": "plane stress"
+      },
+      "error": null
+    },
+    {
+      "name": "constraints",
+      "status": "OK",
+      "info": {
+        "fixed": "[(<Part::Feature>, ('Edge1',))]",
+        "pressure": "[(<Part::Feature>, ('Edge3',))]"
+      },
+      "error": null
+    },
+    {
+      "name": "mesh",
+      "status": "OK",
+      "info": {
+        "gmsh_error": "",
+        "nodes": 86,
+        "triangles": 140,
+        "quads": 0,
+        "volumes": 0
+      },
+      "error": null
+    },
+    {
+      "name": "write_inp",
+      "status": "OK",
+      "info": {
+        "inp": "C:\\Users\\16655\\Desktop\\FreeCAD\\gap_evidence\\ccx_2d_pressure\\Mesh.inp",
+        "dload_block": [
+          "*DLOAD",
+          "** Pressure: face load",
+          "42,P3,1.0",
+          "81,P3,1.0",
+          "83,P3,1.0"
+        ],
+        "element_types": [
+          "*Element, TYPE=CPS3, ELSET=Efaces"
+        ],
+        "has_CPS": true,
+        "has_CPE": false
+      },
+      "error": null
+    },
+    {
+      "name": "solve",
+      "status": "OK",
+      "info": {
+        "disp_max_mm": 0.000473837039184106,
+        "vonMises_max_MPa": 1.016012395923333,
+        "result_nodes": 86
+      },
+      "error": null
+    },
+    {
+      "name": "verify",
+      "status": "OK",
+      "info": {
+        "inp_has_DLOAD": true,
+        "inp_has_CPS_elements": true,
+        "inp_has_edge_load_Pn": true
+      },
+      "error": null
+    }
+  ]
+}

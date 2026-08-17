@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "file": "C:\\Users\\16655\\Desktop\\FreeCAD\\FEM_success_cases\\01_2D_Pressure.FCStd",
+      "bytes": 46042,
+      "field": "DisplacementLengths",
+      "count": 86,
+      "minimum": 0.0,
+      "maximum": 0.000473837039184106,
+      "status": "PASS"
+    },
+    {
+      "file": "C:\\Users\\16655\\Desktop\\FreeCAD\\FEM_success_cases\\02_2D_HeatFlux.FCStd",
+      "bytes": 49005,
+      "field": "Temperature",
+      "count": 86,
+      "minimum": 300.0,
+      "maximum": 301.667,
+      "status": "PASS"
+    },
+    {
+      "file": "C:\\Users\\16655\\Desktop\\FreeCAD\\FEM_success_cases\\03_2D_Contact.FCStd",
+      "bytes": 39035,
+      "field": "DisplacementLengths",
+      "count": 82,
+      "minimum": 0.0,
+      "maximum": 0.0001484734308629325,
+      "status": "PASS"
+    },
+    {
+      "file": "C:\\Users\\16655\\Desktop\\FreeCAD\\FEM_success_cases\\04_2D_BodyHeatSource.FCStd",
+      "bytes": 50688,
+      "field": "Temperature",
+      "count": 86,
+      "minimum": 300.0,
+      "maximum": 365.881,
+      "status": "PASS"
+    },
+    {
+      "file": "C:\\Users\\16655\\Desktop\\FreeCAD\\FEM_success_cases\\05_3D_Pressure_Regression.FCStd",
+      "bytes": 91294,
+      "field": "DisplacementLengths",
+      "count": 182,
+      "minimum": 0.0,
+      "maximum": 0.00047128024699672063,
+      "status": "PASS"
+    }
+  ]
+}

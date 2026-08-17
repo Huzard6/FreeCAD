@@ -1,0 +1,76 @@
+{
+  "tests": [
+    {
+      "name": "build_2d_analysis",
+      "status": "OK",
+      "info": {
+        "shape_type": "Face",
+        "faces": 1,
+        "edges": 4
+      },
+      "error": null
+    },
+    {
+      "name": "add_constraints_2d",
+      "status": "OK",
+      "info": {
+        "fix_refs": "[(<Part::Feature>, ('Edge4',))]",
+        "pressure_refs": "[(<Part::Feature>, ('Edge2',))]"
+      },
+      "error": null
+    },
+    {
+      "name": "create_mesh_2d",
+      "status": "OK",
+      "info": {
+        "part_prop_used": "Shape",
+        "mesh_props": [
+          "Algorithm2D",
+          "Algorithm3D",
+          "CharacteristicLengthMax",
+          "CharacteristicLengthMin",
+          "CoherenceMesh",
+          "ElementDimension",
+          "ElementOrder",
+          "ExpressionEngine",
+          "FemMesh",
+          "GeometryTolerance",
+          "GroupsOfNodes",
+          "HighOrderOptimize",
+          "Label",
+          "Label2",
+          "MeshBoundaryLayerList",
+          "MeshGroupList",
+          "MeshRegionList",
+          "MeshSizeFromCurvature",
+          "OptimizeNetgen",
+          "OptimizeStd"
+        ],
+        "gmsh_error": "",
+        "node_count": 86,
+        "edge_count": 30,
+        "face_count": 140,
+        "volume_count": 0,
+        "triangle_count": 140,
+        "tetra_count": 0,
+        "quadrangle_count": 0
+      },
+      "error": null
+    },
+    {
+      "name": "write_ccx_inp",
+      "status": "EXCEPTION",
+      "info": {},
+      "error": "TypeError: argument 1 must be Part.Face, not Part.Edge",
+      "tb": "Traceback (most recent call last):\n  File \"C:\\Users/16655/Desktop/FreeCAD/scripts\\baseline_e2e_2d.py\", line 24, in run\n    r = fn()\n        ^^^^\n  File \"C:\\Users/16655/Desktop/FreeCAD/scripts\\baseline_e2e_2d.py\", line 156, in write_ccx_inp\n    fea.write_inp_file()\n  File \"C:\\Users\\16655\\Desktop\\FreeCAD\\FreeCAD\\build\\debug\\Mod\\Fem\\femtools\\ccxtools.py\", line 369, in write_inp_file\n    meshdatagetter.get_mesh_sets()\n  File \"C:\\Users\\16655\\Desktop\\FreeCAD\\FreeCAD\\build\\debug\\Mod\\Fem\\femmesh\\meshsetsgetter.py\", line 152, in get_mesh_sets\n    self.get_constraints_pressure_faces()\n  File \"C:\\Users\\16655\\Desktop\\FreeCAD\\FreeCAD\\build\\debug\\Mod\\Fem\\femmesh\\meshsetsgetter.py\", line 372, in get_constraints_pressure_faces\n    pressure_faces = meshtools.get_pressure_obj_faces(\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\16655\\Desktop\\FreeCAD\\FreeCAD\\build\\debug\\Mod\\Fem\\femmesh\\meshtools.py\", line 1620, in get_pressure_obj_faces\n    meshfaces = femmesh.getFacesByFace(ref_face)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: argument 1 must be Part.Face, not Part.Edge\n"
+    },
+    {
+      "name": "analyze_inp",
+      "status": "OK",
+      "info": {
+        "error": "no inp file"
+      },
+      "error": null
+    }
+  ]
+}

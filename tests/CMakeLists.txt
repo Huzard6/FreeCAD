@@ -85,9 +85,6 @@ set(TestExecutables
     Zipios_tests_run
 )
 
-# NOTE: The following tests don't yet run on Windows because they can't find the *.pyd files needed by each FreeCAD
-# module.
-
 if(BUILD_GUI)
     list (APPEND TestExecutables Gui_tests_run)
 endif()
@@ -137,6 +134,32 @@ add_subdirectory(src)
 
 include(GoogleTest)
 set(CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE PRE_TEST)
+if(POLICY CMP0178)
+    cmake_policy(SET CMP0178 NEW)
+endif()
+
+# Windows does not search the build tree's Mod directories when loading the
+# test executables.  Add their module directories to a per-test launcher PATH
+# so the loader and Python import machinery use the same *.pyd files.  Keep
+# this list explicit: it documents both direct and transitive module runtime
+# dependencies without modifying the caller's environment.
+if(WIN32)
+    set(Material_tests_run_RUNTIME_MODULES Materials)
+    set(Measure_tests_run_RUNTIME_MODULES Measure Part Materials)
+    set(Mesh_tests_run_RUNTIME_MODULES Mesh)
+    set(Part_tests_run_RUNTIME_MODULES Part Materials)
+    set(PartDesign_tests_run_RUNTIME_MODULES PartDesign Sketcher Part Materials)
+    set(Points_tests_run_RUNTIME_MODULES Points)
+    set(Sketcher_tests_run_RUNTIME_MODULES Sketcher Part Materials)
+    set(Spreadsheet_tests_run_RUNTIME_MODULES Spreadsheet)
+    set(Start_tests_run_RUNTIME_MODULES Start)
+
+    if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.29)
+        set(test_launcher_property TEST_LAUNCHER)
+    else()
+        set(test_launcher_property CROSSCOMPILING_EMULATOR)
+    endif()
+endif()
 
 foreach (exe ${TestExecutables})
     if(WIN32)
@@ -153,6 +176,23 @@ foreach (exe ${TestExecutables})
             set_target_properties(${exe} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
             set_target_properties(${exe} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
         endif()
+
+        set(test_runtime_path "$ENV{PATH}")
+        string(REPLACE ";" "\\\\;" test_runtime_path "${test_runtime_path}")
+        foreach(runtime_module IN LISTS ${exe}_RUNTIME_MODULES)
+            set(test_runtime_path
+                "$<TARGET_FILE_DIR:${runtime_module}>\\\\;${test_runtime_path}"
+            )
+        endforeach()
+        set_property(
+            TARGET ${exe}
+            PROPERTY ${test_launcher_property}
+                     "${CMAKE_COMMAND}"
+                     -E
+                     env
+                     "PATH=${test_runtime_path}"
+                     --
+        )
     else()
         set_target_properties(${exe} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests)
     endif()

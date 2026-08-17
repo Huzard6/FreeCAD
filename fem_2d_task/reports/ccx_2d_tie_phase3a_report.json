@@ -1,0 +1,95 @@
+{
+  "tests": [
+    {
+      "name": "build_analysis",
+      "status": "OK",
+      "info": {
+        "ok": true
+      },
+      "error": null
+    },
+    {
+      "name": "mesh_and_merge",
+      "status": "OK",
+      "info": {
+        "plate1_nodes": 109,
+        "plate2_nodes": 109,
+        "merged_nodes": 218,
+        "merged_tris": 368
+      },
+      "error": null
+    },
+    {
+      "name": "constraints",
+      "status": "OK",
+      "info": {
+        "tie_refs": "[(<Part::Feature>, ('Edge3',)), (<Part::Feature>, ('Edge1',))]"
+      },
+      "error": null
+    },
+    {
+      "name": "write_inp",
+      "status": "OK",
+      "info": {
+        "inp": "C:\\Users\\16655\\Desktop\\FreeCAD\\gap_evidence\\ccx_2d_tie\\Mesh.inp",
+        "surfaces": [
+          "*SURFACE, NAME=TIE_DEPTie",
+          "31,S3",
+          "34,S3",
+          "70,S3",
+          "82,S3",
+          "85,S3",
+          "*SURFACE, NAME=TIE_INDTie",
+          "213,S3",
+          "218,S3",
+          "253,S3",
+          "257,S3",
+          "259,S3"
+        ],
+        "tie": [
+          "*TIE, POSITION TOLERANCE=2, ADJUST=NO, NAME=TIETie"
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "solve",
+      "status": "OK",
+      "info": {
+        "disp_max_mm": 65113343549.9207,
+        "vonMises_max_MPa": 3.4702563066994054
+      },
+      "error": null
+    },
+    {
+      "name": "verify",
+      "status": "OK",
+      "info": {
+        "inp_has_SURFACE": true,
+        "inp_has_TIE": true,
+        "dep_elements": [
+          "105",
+          "116",
+          "121",
+          "31",
+          "34",
+          "70",
+          "82",
+          "85"
+        ],
+        "ind_elements": [
+          "213",
+          "218",
+          "253",
+          "257",
+          "259",
+          "290",
+          "298",
+          "302"
+        ],
+        "dep_ind_disjoint": true
+      },
+      "error": null
+    }
+  ]
+}

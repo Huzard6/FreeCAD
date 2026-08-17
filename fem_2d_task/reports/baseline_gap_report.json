@@ -1,0 +1,139 @@
+{
+  "version": [
+    "1",
+    "1",
+    "0",
+    "43133 (Git)",
+    "Unknown",
+    "2025/08/29 14:52:43",
+    "base-version",
+    "3b76d77ed8ab31ffeca69064e2925f17774f087c"
+  ],
+  "tests": [
+    {
+      "name": "create_2d_geometry",
+      "status": "OK",
+      "info": {
+        "faces": 1,
+        "edges": 4,
+        "vertexes": 4,
+        "shape_type": "Face"
+      },
+      "error": null
+    },
+    {
+      "name": "pressure_edge_reference",
+      "status": "OK",
+      "info": {
+        "references_after": [
+          [
+            "Plate2D",
+            [
+              "Edge1"
+            ]
+          ]
+        ],
+        "raw_references": "[(<Part::Feature>, ('Edge1',))]",
+        "pressure_value": "0.0 kg/(mm*s^2)",
+        "class": "DocumentObject"
+      },
+      "error": null
+    },
+    {
+      "name": "heatflux_edge_reference",
+      "status": "OK",
+      "info": {
+        "raw_references": "[(<Part::Feature>, ('Edge1',))]",
+        "class": "DocumentObject",
+        "properties": [
+          "AmbientTemp",
+          "AmplitudeValues",
+          "CavityName",
+          "CavityRadiation",
+          "ConstraintType",
+          "DFlux",
+          "Emissivity",
+          "EnableAmplitude",
+          "ExpressionEngine",
+          "FilmCoef",
+          "Label",
+          "Label2",
+          "NormalDirection",
+          "Normals",
+          "Points",
+          "References",
+          "Scale",
+          "Suppressed",
+          "Visibility"
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "contact_edge_reference",
+      "status": "OK",
+      "info": {
+        "raw_references": "[(<Part::Feature>, ('Edge1', 'Edge3'))]",
+        "class": "DocumentObject"
+      },
+      "error": null
+    },
+    {
+      "name": "tie_edge_reference",
+      "status": "OK",
+      "info": {
+        "raw_references": "[(<Part::Feature>, ('Edge1', 'Edge3'))]",
+        "class": "FeaturePython"
+      },
+      "error": null
+    },
+    {
+      "name": "body_heat_source_face_reference",
+      "status": "OK",
+      "info": {
+        "raw_references": "[(<Part::Feature>, ('Face1',))]",
+        "class": "FeaturePython",
+        "properties": [
+          "AmplitudeValues",
+          "DissipationRate",
+          "EnableAmplitude",
+          "ExpressionEngine",
+          "Label",
+          "Label2",
+          "Mode",
+          "NormalDirection",
+          "Normals",
+          "Points",
+          "Proxy",
+          "References",
+          "Scale",
+          "Suppressed",
+          "TotalPower",
+          "Visibility"
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "mesh_mapping_2d",
+      "status": "OK",
+      "info": {
+        "error": "'FeaturePython' object has no attribute 'Part'"
+      },
+      "error": null
+    },
+    {
+      "name": "ccx_writer_2d",
+      "status": "OK",
+      "info": {
+        "error": "module 'ObjectsFem' has no attribute 'makeSolverCalculixCcxTools'"
+      },
+      "error": null
+    }
+  ],
+  "Pressure_type": "Fem::ConstraintPressure",
+  "HeatFlux_type": "Fem::ConstraintHeatflux",
+  "Contact_type": "Fem::ConstraintContact",
+  "Tie_type": "Fem::ConstraintPython",
+  "BodyHeatSource_type": "Fem::ConstraintPython"
+}

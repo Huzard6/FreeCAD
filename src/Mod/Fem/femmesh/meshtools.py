@@ -314,6 +314,25 @@ def get_ccxelement_edges_from_binary_search(bit_pattern_dict):
     return faces
 
 
+def filter_element_edges_by_shape_side(femmesh, femelement_table, element_edges, ref_obj):
+    """for 2D meshes with duplicated boundary edges (nonconforming meshes of
+    adjacent bodies) the binary edge search finds the element edges on both
+    sides of the boundary, keep only the ones whose element center of gravity
+    is inside the shape of the reference object
+    """
+    shape = ref_obj.Shape
+    filtered = []
+    for ele, edge_no in element_edges:
+        node_ids = femelement_table[ele]
+        cog = FreeCAD.Vector(0, 0, 0)
+        for nid in node_ids:
+            cog += femmesh.Nodes[nid]
+        cog.scale(1.0 / len(node_ids), 1.0 / len(node_ids), 1.0 / len(node_ids))
+        if shape.Faces and shape.Faces[0].isInside(cog, 1e-7, True):
+            filtered.append([ele, edge_no])
+    return filtered
+
+
 def get_ccxelement_faces_from_binary_search(bit_pattern_dict):
     """get the CalculiX element face numbers"""
     # the forum topic discussion with ulrich1a and others ... Better mesh last instead of mesh first
@@ -352,10 +371,13 @@ def get_femelements_by_femnodes_bin(femelement_table, femnodes_ele_table, node_l
     """for every femelement of femelement_table
     if all nodes of the femelement are in node_list,
     the femelement is added to the list which is returned
-    blind fast binary search, but works for volumes only
+    blind fast binary search, works for volumes and
+    for face elements (2D planar meshes)
     """
     FreeCAD.Console.PrintMessage("binary search: get_femelements_by_femnodes_bin\n")
     vol_masks = {4: 15, 6: 63, 8: 255, 10: 1023, 15: 32767, 20: 1048575}
+    face_masks = {3: 7, 4: 15, 6: 63, 8: 255}
+    ele_masks = {**vol_masks, **face_masks}
     # Now we are looking for nodes inside of the Volumes = filling the bit_pattern_dict
     FreeCAD.Console.PrintMessage(f"len femnodes_ele_table: {len(femnodes_ele_table)}\n")
     bit_pattern_dict = get_bit_pattern_dict(femelement_table, femnodes_ele_table, node_list)
@@ -363,7 +385,7 @@ def get_femelements_by_femnodes_bin(femelement_table, femnodes_ele_table, node_l
     ele_list = []  # The ele_list contains the result of the search.
     for ele in bit_pattern_dict:
         FreeCAD.Console.PrintLog(f"bit_pattern_dict[ele][0]: {bit_pattern_dict[ele][0]}\n")
-        if bit_pattern_dict[ele][1] == vol_masks[bit_pattern_dict[ele][0]]:
+        if bit_pattern_dict[ele][1] == ele_masks[bit_pattern_dict[ele][0]]:
             ele_list.append(ele)
     FreeCAD.Console.PrintMessage(f"found Volumes: {len(ele_list)}\n")
     # FreeCAD.Console.PrintMessage("   volumes: {}\n".format(ele_list))
@@ -1594,9 +1616,22 @@ def get_pressure_obj_faces(femmesh, femelement_table, femnodes_ele_table, femobj
         pressure_faces = get_ccxelement_faces_from_binary_search(bit_pattern_dict)
     elif is_face_femmesh(femmesh):
         pressure_faces = []
+        ref_shapes = [
+            sub_shape_at_global_placement(obj, e)
+            for obj, elems in femobj["Object"].References
+            for e in elems
+        ]
+        if ref_shapes and all(r.ShapeType == "Edge" for r in ref_shapes):
+            # 2D planar analysis: pressure acts on boundary edges
+            # map the edge nodes to element edges with ccx edge numbers
+            prs_edge_node_set = get_femnodes_by_femobj_with_references(femmesh, femobj)
+            bit_pattern_dict = get_bit_pattern_dict(
+                femelement_table, femnodes_ele_table, prs_edge_node_set
+            )
+            pressure_faces = get_ccxelement_edges_from_binary_search(bit_pattern_dict)
         # normally we should call get_femelements_by_references and
         # the group check should be integrated there
-        if femmesh.GroupCount:
+        elif femmesh.GroupCount:
             meshfaces = get_femmesh_groupdata_sets_by_name(femmesh, femobj, "Face")
             # FreeCAD.Console.PrintMessage("{}\n".format(meshfaces))
             if not meshfaces:
@@ -1712,17 +1747,44 @@ def get_contact_obj_faces(femmesh, femelement_table, femnodes_ele_table, femobj)
         slave_ref_shape = slave_ref[0].Shape.getElement(slave_ref[1][0])
         master_ref_shape = master_ref[0].Shape.getElement(master_ref[1][0])
 
-        FreeCAD.Console.PrintLog("    Get the FaceIDs.\n")
-        slave_face_ids = femmesh.getFacesByFace(slave_ref_shape)
-        master_face_ids = femmesh.getFacesByFace(master_ref_shape)
+        if slave_ref_shape.ShapeType == "Edge" and master_ref_shape.ShapeType == "Edge":
+            # 2D planar analysis: contact surfaces are element edges
+            FreeCAD.Console.PrintLog("    Get the edge node sets.\n")
+            slaveface_nds = sorted(list(set(get_femnodes_by_refshape(femmesh, slave_ref))))
+            masterface_nds = sorted(list(set(get_femnodes_by_refshape(femmesh, master_ref))))
 
-        # build slave_faces and master_faces
-        # face 2 for tria6 element
-        # is it face 2 for all shell elements
-        for fid in slave_face_ids:
-            slave_faces.append([fid, 2])
-        for fid in master_face_ids:
-            master_faces.append([fid, 2])
+            FreeCAD.Console.PrintLog("    Fill the bit_pattern_dict and search for the edges.\n")
+            slave_bit_pattern_dict = get_bit_pattern_dict(
+                femelement_table, femnodes_ele_table, slaveface_nds
+            )
+            master_bit_pattern_dict = get_bit_pattern_dict(
+                femelement_table, femnodes_ele_table, masterface_nds
+            )
+
+            FreeCAD.Console.PrintLog("    Get the edge element ids.\n")
+            slave_faces = get_ccxelement_edges_from_binary_search(slave_bit_pattern_dict)
+            master_faces = get_ccxelement_edges_from_binary_search(master_bit_pattern_dict)
+            # on nonconforming meshes of adjacent bodies the boundary edges are
+            # duplicated, the search finds element edges on both sides of the
+            # boundary, keep only the ones on the side of the reference object
+            slave_faces = filter_element_edges_by_shape_side(
+                femmesh, femelement_table, slave_faces, slave_ref[0]
+            )
+            master_faces = filter_element_edges_by_shape_side(
+                femmesh, femelement_table, master_faces, master_ref[0]
+            )
+        else:
+            FreeCAD.Console.PrintLog("    Get the FaceIDs.\n")
+            slave_face_ids = femmesh.getFacesByFace(slave_ref_shape)
+            master_face_ids = femmesh.getFacesByFace(master_ref_shape)
+
+            # build slave_faces and master_faces
+            # face 2 for tria6 element
+            # is it face 2 for all shell elements
+            for fid in slave_face_ids:
+                slave_faces.append([fid, 2])
+            for fid in master_face_ids:
+                master_faces.append([fid, 2])
 
     FreeCAD.Console.PrintLog("    Master and slave face ready to use for writer:\n")
     FreeCAD.Console.PrintLog(f"    slave_faces: {slave_faces}\n")
@@ -1771,23 +1833,60 @@ def get_tie_obj_faces(femmesh, femelement_table, femnodes_ele_table, femobj):
     FreeCAD.Console.PrintLog(f"Slave: {slave_ref[0].Name}, {slave_ref}\n")
     FreeCAD.Console.PrintLog(f"Master: {master_ref[0].Name}, {master_ref}\n")
 
-    # get the nodes, sorted and duplicates removed
-    slaveface_nds = sorted(list(set(get_femnodes_by_refshape(femmesh, slave_ref))))
-    masterface_nds = sorted(list(set(get_femnodes_by_refshape(femmesh, master_ref))))
-    # FreeCAD.Console.PrintLog("slaveface_nds: {}\n".format(slaveface_nds))
-    # FreeCAD.Console.PrintLog("masterface_nds: {}\n".format(slaveface_nds))
+    if is_solid_femmesh(femmesh):
+        # get the nodes, sorted and duplicates removed
+        slaveface_nds = sorted(list(set(get_femnodes_by_refshape(femmesh, slave_ref))))
+        masterface_nds = sorted(list(set(get_femnodes_by_refshape(femmesh, master_ref))))
+        # FreeCAD.Console.PrintLog("slaveface_nds: {}\n".format(slaveface_nds))
+        # FreeCAD.Console.PrintLog("masterface_nds: {}\n".format(slaveface_nds))
 
-    # fill the bit_pattern_dict and search for the faces
-    slave_bit_pattern_dict = get_bit_pattern_dict(
-        femelement_table, femnodes_ele_table, slaveface_nds
-    )
-    master_bit_pattern_dict = get_bit_pattern_dict(
-        femelement_table, femnodes_ele_table, masterface_nds
-    )
+        # fill the bit_pattern_dict and search for the faces
+        slave_bit_pattern_dict = get_bit_pattern_dict(
+            femelement_table, femnodes_ele_table, slaveface_nds
+        )
+        master_bit_pattern_dict = get_bit_pattern_dict(
+            femelement_table, femnodes_ele_table, masterface_nds
+        )
 
-    # get the faces ids
-    slave_faces = get_ccxelement_faces_from_binary_search(slave_bit_pattern_dict)
-    master_faces = get_ccxelement_faces_from_binary_search(master_bit_pattern_dict)
+        # get the faces ids
+        slave_faces = get_ccxelement_faces_from_binary_search(slave_bit_pattern_dict)
+        master_faces = get_ccxelement_faces_from_binary_search(master_bit_pattern_dict)
+
+    elif is_face_femmesh(femmesh):
+        slave_ref_shape = slave_ref[0].Shape.getElement(slave_ref[1][0])
+        master_ref_shape = master_ref[0].Shape.getElement(master_ref[1][0])
+
+        if slave_ref_shape.ShapeType == "Edge" and master_ref_shape.ShapeType == "Edge":
+            # 2D planar analysis: tie surfaces are element edges
+            slaveface_nds = sorted(list(set(get_femnodes_by_refshape(femmesh, slave_ref))))
+            masterface_nds = sorted(list(set(get_femnodes_by_refshape(femmesh, master_ref))))
+
+            slave_bit_pattern_dict = get_bit_pattern_dict(
+                femelement_table, femnodes_ele_table, slaveface_nds
+            )
+            master_bit_pattern_dict = get_bit_pattern_dict(
+                femelement_table, femnodes_ele_table, masterface_nds
+            )
+
+            slave_faces = get_ccxelement_edges_from_binary_search(slave_bit_pattern_dict)
+            master_faces = get_ccxelement_edges_from_binary_search(master_bit_pattern_dict)
+            # on nonconforming meshes of adjacent bodies the boundary edges are
+            # duplicated, the search finds element edges on both sides of the
+            # boundary, keep only the ones on the side of the reference object
+            slave_faces = filter_element_edges_by_shape_side(
+                femmesh, femelement_table, slave_faces, slave_ref[0]
+            )
+            master_faces = filter_element_edges_by_shape_side(
+                femmesh, femelement_table, master_faces, master_ref[0]
+            )
+        else:
+            # shell mesh
+            slave_face_ids = femmesh.getFacesByFace(slave_ref_shape)
+            master_face_ids = femmesh.getFacesByFace(master_ref_shape)
+            for fid in slave_face_ids:
+                slave_faces.append([fid, 2])
+            for fid in master_face_ids:
+                master_faces.append([fid, 2])
 
     FreeCAD.Console.PrintLog(f"slave_faces: {slave_faces}\n")
     FreeCAD.Console.PrintLog(f"master_faces: {master_faces}\n")

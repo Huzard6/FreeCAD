@@ -557,6 +557,14 @@ class MeshSetsGetter:
             # femobj --> dict, FreeCAD document object is femobj["Object"]
             heatflux_obj = femobj["Object"]
             femobj["HeatFluxFaceTable"] = []
+            if not self.femnodes_mesh:
+                self.femnodes_mesh = self.femmesh.Nodes
+            if not self.femelement_table:
+                self.femelement_table = meshtools.get_femelement_table(self.femmesh)
+            if not self.femnodes_ele_table:
+                self.femnodes_ele_table = meshtools.get_femnodes_ele_table(
+                    self.femnodes_mesh, self.femelement_table
+                )
             for o, elem_tup in heatflux_obj.References:
                 for elem in elem_tup:
                     ho = o.Shape.getElement(elem)
@@ -564,6 +572,19 @@ class MeshSetsGetter:
                         elem_info = f"{o.Name}:{elem}"
                         face_table = self.mesh_object.FemMesh.getccxVolumesByFace(ho)
                         femobj["HeatFluxFaceTable"].append((elem_info, face_table))
+                    elif ho.ShapeType == "Edge":
+                        # 2D planar analysis: heat flux acts on boundary edges
+                        elem_info = f"{o.Name}:{elem}"
+                        edge_node_set = sorted(
+                            set(self.femmesh.getNodesByEdge(ho))
+                        )
+                        bit_pattern_dict = meshtools.get_bit_pattern_dict(
+                            self.femelement_table, self.femnodes_ele_table, edge_node_set
+                        )
+                        edge_table = meshtools.get_ccxelement_edges_from_binary_search(
+                            bit_pattern_dict
+                        )
+                        femobj["HeatFluxFaceTable"].append((elem_info, edge_table))
 
     # ********************************************************************************************
     # ********************************************************************************************
@@ -588,7 +609,11 @@ class MeshSetsGetter:
             len(self.member.cons_bodyheatsource) == 1
             and not self.member.cons_bodyheatsource[0]["Object"].References
         ):
-            self.member.cons_bodyheatsource[0]["FEMElements"] = self.ccx_evolumes
+            if meshtools.is_face_femmesh(self.femmesh):
+                # 2D planar mesh, the elements are faces
+                self.member.cons_bodyheatsource[0]["FEMElements"] = self.ccx_efaces
+            else:
+                self.member.cons_bodyheatsource[0]["FEMElements"] = self.ccx_evolumes
         else:
             self.get_solid_element_sets(self.member.cons_bodyheatsource)
 
@@ -722,6 +747,16 @@ class MeshSetsGetter:
                 # and the edges of the faces as edges
                 # there we have to check for some geometric objects
                 self.get_mat_geo_sets_single_mat_solid()
+            elif (
+                not self.member.geos_shellthickness
+                and not self.member.geos_beamsection
+                and not self.member.geos_fluidsection
+                and meshtools.is_face_femmesh(self.femmesh)
+            ):
+                # 2D planar mesh (plane stress / plane strain / axisymmetric)
+                # the elements are faces but neither a shell thickness nor a beam
+                # section is needed, assign the material to all face elements
+                self.get_mat_geo_sets_single_mat_2d()
             if len(self.member.geos_shellthickness) == 1:
                 self.get_mat_geo_sets_single_mat_single_shell()
             elif len(self.member.geos_shellthickness) > 1:
@@ -1026,6 +1061,19 @@ class MeshSetsGetter:
         matgeoset["ccx_mat_name"] = mat_obj.Material["Name"]
         self.mat_geo_sets.append(matgeoset)
         print(self.mat_geo_sets)
+
+    def get_mat_geo_sets_single_mat_2d(self):
+        # 2D planar mesh, all face elements get the single material
+        # the elset Efaces is written by the mesh writer
+        mat_obj = self.member.mats_linear[0]["Object"]
+        elset_data = self.ccx_efaces
+        names = [{"long": mat_obj.Name, "short": "M0"}, {"long": "Solid", "short": "Solid"}]
+        matgeoset = {}
+        matgeoset["ccx_elset"] = elset_data
+        matgeoset["ccx_elset_name"] = get_elset_name_standard(names)
+        matgeoset["mat_obj_name"] = mat_obj.Name
+        matgeoset["ccx_mat_name"] = mat_obj.Material["Name"]
+        self.mat_geo_sets.append(matgeoset)
 
     def get_mat_geo_sets_multiple_mat_solid(self):
         for mat_data in self.member.mats_linear:

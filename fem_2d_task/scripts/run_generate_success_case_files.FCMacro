@@ -1,0 +1,4 @@
+script = r"C:\Users\16655\Desktop\FreeCAD\scripts\generate_success_case_files.py"
+namespace = {"__file__": script, "__name__": "__main__"}
+with open(script, "rb") as source:
+    exec(compile(source.read(), script, "exec"), namespace)

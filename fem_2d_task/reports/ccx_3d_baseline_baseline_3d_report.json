@@ -1,0 +1,62 @@
+{
+  "inp_file": "C:\\Users\\16655\\Desktop\\FreeCAD\\gap_evidence\\ccx_3d_baseline\\Mesh.inp",
+  "inp_size_bytes": 19202,
+  "mesh": {
+    "nodes": 182,
+    "tetras": 477,
+    "triangles": 360,
+    "volumes": 477,
+    "faces": 360
+  },
+  "keywords_found": {
+    "*BOUNDARY": 1,
+    "*DLOAD": 1,
+    "*STATIC": 1,
+    "*STEP": 1,
+    "*ELEMENT_C3D": true,
+    "*ELEMENT_CPS": false,
+    "*ELEMENT_CPE": false
+  },
+  "dload_lines": [
+    "*DLOAD",
+    "** Pressure: face load",
+    "458,P4,1.0"
+  ],
+  "element_type_lines": [
+    "*Element, TYPE=C3D4, ELSET=Evolumes"
+  ],
+  "results": {
+    "Stats": [
+      -0.000469577,
+      0.0,
+      -3.61858e-05,
+      3.64386e-05,
+      -1.80974e-05,
+      7.56278e-06,
+      0.0,
+      0.00047128024699672063,
+      0.6206362490948694,
+      1.0133271386042335,
+      -0.41021979773242584,
+      0.022286772628796955,
+      -0.4350616163890233,
+      0.0033032819393558396,
+      -1.1803476262261894,
+      -0.9611050264168416,
+      0.3157224992901666,
+      0.5082590774366882,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "disp_max": 0.00047128024699672063,
+    "disp_count": 182,
+    "vonMises_max": 1.0133271386042335
+  },
+  "result_class": "Fem::FemResultObjectPython"
+}

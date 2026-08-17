@@ -1,0 +1,71 @@
+{
+  "tests": [
+    {
+      "name": "build_analysis",
+      "status": "OK",
+      "info": {
+        "analysis_type": "thermomech",
+        "model_space": "plane stress"
+      },
+      "error": null
+    },
+    {
+      "name": "constraints",
+      "status": "OK",
+      "info": {
+        "temperature": "[(<Part::Feature>, ('Edge1',))]",
+        "heatflux": "[(<Part::Feature>, ('Edge3',))]",
+        "dflux": "1000.0 kg/s^3"
+      },
+      "error": null
+    },
+    {
+      "name": "mesh",
+      "status": "OK",
+      "info": {
+        "gmsh_error": "",
+        "nodes": 86,
+        "triangles": 140
+      },
+      "error": null
+    },
+    {
+      "name": "write_inp",
+      "status": "OK",
+      "info": {
+        "inp": "C:\\Users\\16655\\Desktop\\FreeCAD\\gap_evidence\\ccx_2d_heatflux\\Mesh.inp",
+        "dflux_block": [
+          "*DFLUX",
+          "** Heat flux on face Plate:Edge3",
+          "42,S3,1",
+          "81,S3,1",
+          "83,S3,1"
+        ],
+        "step": [],
+        "has_CPS": true
+      },
+      "error": null
+    },
+    {
+      "name": "solve",
+      "status": "OK",
+      "info": {
+        "temp_max_K": 301.667,
+        "temp_min_K": 300.0,
+        "temp_nodes": 86
+      },
+      "error": null
+    },
+    {
+      "name": "verify",
+      "status": "OK",
+      "info": {
+        "inp_has_DFLUX": true,
+        "inp_has_HEAT_TRANSFER": false,
+        "inp_has_CPS_elements": true,
+        "inp_has_edge_flux_Sn": true
+      },
+      "error": null
+    }
+  ]
+}

@@ -146,9 +146,25 @@ void TaskFemConstraintPressure::addToSelection()
 
         for (const auto& subName : subNames) {  // for every selected sub element
             bool addMe = true;
-            if (subName.substr(0, 4) != "Face") {
-                QMessageBox::warning(this, tr("Selection error"), tr("Only faces can be picked"));
+            if (subName.substr(0, 4) != "Face" && subName.substr(0, 4) != "Edge") {
+                QMessageBox::warning(
+                    this,
+                    tr("Selection error"),
+                    tr("Only faces (3D) or edges (2D) can be picked")
+                );
                 return;
+            }
+            // do not mix face and edge references
+            std::string newType = subName.substr(0, 4);
+            for (const auto& existing : SubElements) {
+                if (existing.substr(0, 4) != newType) {
+                    QMessageBox::warning(
+                        this,
+                        tr("Selection error"),
+                        tr("Only one type of selection (face or edge) per constraint allowed!")
+                    );
+                    return;
+                }
             }
             for (auto itr = std::ranges::find(SubElements, subName); itr != SubElements.end();
                  itr = std::find(++itr,

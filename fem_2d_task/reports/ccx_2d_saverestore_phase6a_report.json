@@ -1,0 +1,30 @@
+{
+  "tests": [
+    {
+      "name": "build_and_save",
+      "status": "OK",
+      "info": {
+        "saved": "C:\\Users\\16655\\Desktop\\FreeCAD\\gap_evidence\\ccx_2d_saverestore\\test_2d_saverestore.FCStd",
+        "objects": [
+          "Pressure",
+          "HeatFlux",
+          "Contact",
+          "Tie",
+          "BodyHeatSource",
+          "Fixed"
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "restore_and_verify",
+      "status": "OK",
+      "info": {
+        "mismatches": [],
+        "restored_objects": 6,
+        "pass": true
+      },
+      "error": null
+    }
+  ]
+}

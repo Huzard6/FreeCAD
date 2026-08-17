@@ -62,8 +62,9 @@ class _TaskPanel(base_femtaskpanel._BaseTaskPanel):
         self.init_parameter_widget()
 
         # geometry selection widget
+        # Face for 3D and shell analyses, Edge for 2D planar analyses
         self.selectionWidget = selection_widgets.GeometryElementsSelection(
-            obj.References, ["Face"], False, False
+            obj.References, ["Face", "Edge"], False, False
         )
 
         # form made from param and selection widget
@@ -80,7 +81,8 @@ class _TaskPanel(base_femtaskpanel._BaseTaskPanel):
             msgBox = QtGui.QMessageBox()
             msgBox.setIcon(QtGui.QMessageBox.Question)
             msgBox.setText(
-                f"Constraint Tie requires exactly two faces\n\nfound references: {items}"
+                f"Constraint Tie requires exactly two faces or two edges\n\n"
+                f"found references: {items}"
             )
             msgBox.setWindowTitle("FreeCAD FEM Constraint Tie")
             retryButton = msgBox.addButton(QtGui.QMessageBox.Retry)

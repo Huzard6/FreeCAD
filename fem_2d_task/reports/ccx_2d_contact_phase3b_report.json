@@ -1,0 +1,131 @@
+{
+  "tests": [
+    {
+      "name": "build_analysis",
+      "status": "OK",
+      "info": {
+        "top_Edge1": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            4.0
+          ]
+        ],
+        "top_Edge2": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            100.0,
+            0.0
+          ]
+        ],
+        "top_Edge3": [
+          [
+            100.0,
+            0.0
+          ],
+          [
+            100.0,
+            4.0
+          ]
+        ],
+        "top_Edge4": [
+          [
+            0.0,
+            4.0
+          ],
+          [
+            100.0,
+            4.0
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "mesh_and_merge",
+      "status": "OK",
+      "info": {
+        "merged_nodes": 82,
+        "merged_tris": 104
+      },
+      "error": null
+    },
+    {
+      "name": "constraints",
+      "status": "OK",
+      "info": {
+        "contact_refs": "[(<Part::Feature>, ('Edge2',)), (<Part::Feature>, ('Edge4',))]"
+      },
+      "error": null
+    },
+    {
+      "name": "write_inp",
+      "status": "OK",
+      "info": {
+        "inp": "C:\\Users\\16655\\Desktop\\FreeCAD\\gap_evidence\\ccx_2d_contact\\Mesh.inp",
+        "surfaces": [
+          "*SURFACE, NAME=DEPContact",
+          "27,S3",
+          "29,S3",
+          "31,S3",
+          "32,S3",
+          "33,S3",
+          "*SURFACE, NAME=INDContact",
+          "80,S3",
+          "82,S3",
+          "94,S3",
+          "95,S3",
+          "96,S3",
+          "*SURFACE INTERACTION, NAME=INTContact",
+          "*SURFACE BEHAVIOR, PRESSURE-OVERCLOSURE=LINEAR",
+          "0",
+          "",
+          "***********************************************************",
+          "** At least one step is needed to run an CalculiX analysis of FreeCAD",
+          "*SURFACE BEHAVIOR, PRESSURE-OVERCLOSURE=LINEAR",
+          "0",
+          "",
+          "***********************************************************",
+          "** At least one step is needed to run an CalculiX analysis of FreeCAD",
+          "*STEP, INC=2000"
+        ],
+        "contact_pair": [
+          "*CONTACT PAIR, INTERACTION=INTContact, TYPE=SURFACE TO SURFACE"
+        ],
+        "interaction": [
+          "*SURFACE INTERACTION, NAME=INTContact",
+          "*SURFACE BEHAVIOR, PRESSURE-OVERCLOSURE=LINEAR"
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "solve",
+      "status": "OK",
+      "info": {
+        "disp_max_mm": 0.0001484734308629325,
+        "vonMises_max_MPa": 1.0045679530833433
+      },
+      "error": null
+    },
+    {
+      "name": "verify",
+      "status": "OK",
+      "info": {
+        "inp_has_SURFACE": true,
+        "inp_has_CONTACT_PAIR": true,
+        "inp_has_SURFACE_INTERACTION": true,
+        "dep_count": 13,
+        "ind_count": 13,
+        "dep_ind_disjoint": true
+      },
+      "error": null
+    }
+  ]
+}

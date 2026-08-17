@@ -1,0 +1,70 @@
+{
+  "tests": [
+    {
+      "name": "build_analysis",
+      "status": "OK",
+      "info": {
+        "ok": true
+      },
+      "error": null
+    },
+    {
+      "name": "constraints",
+      "status": "OK",
+      "info": {
+        "bhs_refs": "[(<Part::Feature>, ('Face1',))]",
+        "mode": "Dissipation Rate"
+      },
+      "error": null
+    },
+    {
+      "name": "mesh",
+      "status": "OK",
+      "info": {
+        "gmsh_error": "",
+        "nodes": 86,
+        "tris": 140
+      },
+      "error": null
+    },
+    {
+      "name": "write_inp",
+      "status": "OK",
+      "info": {
+        "inp": "C:\\Users\\16655\\Desktop\\FreeCAD\\gap_evidence\\ccx_2d_bodyheat\\Mesh.inp",
+        "dflux": [
+          "*DFLUX",
+          "BodyHeatSource,BF,0.79",
+          "",
+          ""
+        ],
+        "elset": [
+          "*ELSET,ELSET=BodyHeatSource",
+          "31,",
+          "32,",
+          "33,"
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "solve",
+      "status": "OK",
+      "info": {
+        "temp_max_K": 365.881,
+        "temp_min_K": 300.0
+      },
+      "error": null
+    },
+    {
+      "name": "verify",
+      "status": "OK",
+      "info": {
+        "inp_has_DFLUX_BF": true,
+        "inp_has_ELSET_BodyHeatSource": true,
+        "inp_has_CPS": true
+      },
+      "error": null
+    }
+  ]
+}

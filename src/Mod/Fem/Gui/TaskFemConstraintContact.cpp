@@ -221,14 +221,18 @@ void TaskFemConstraintContact::addToSelectionSlave()
         if (subNames.size() != 1) {
             QMessageBox::warning(this,
                                  tr("Selection error"),
-                                 tr("Only one slave face for a contact constraint!"));
+                                 tr("Only one slave face/edge for a contact constraint!"));
             Gui::Selection().clearSelection();
             return;
         }
         for (const auto& subName : subNames) {  // for every selected sub element
             bool addMe = true;
-            if (subName.substr(0, 4) != "Face") {
-                QMessageBox::warning(this, tr("Selection error"), tr("Only faces can be picked"));
+            if (subName.substr(0, 4) != "Face" && subName.substr(0, 4) != "Edge") {
+                QMessageBox::warning(
+                    this,
+                    tr("Selection error"),
+                    tr("Only faces (3D) or edges (2D) can be picked")
+                );
                 return;
             }
             for (auto itr = std::ranges::find(SubElements, subName); itr != SubElements.end();
@@ -346,14 +350,18 @@ void TaskFemConstraintContact::addToSelectionMaster()
         if (subNames.size() != 1) {
             QMessageBox::warning(this,
                                  tr("Selection error"),
-                                 tr("Only one master face for a contact constraint!"));
+                                 tr("Only one master face/edge for a contact constraint!"));
             Gui::Selection().clearSelection();
             return;
         }
         for (const auto& subName : subNames) {  // for every selected sub element
             bool addMe = true;
-            if (subName.substr(0, 4) != "Face") {
-                QMessageBox::warning(this, tr("Selection error"), tr("Only faces can be picked"));
+            if (subName.substr(0, 4) != "Face" && subName.substr(0, 4) != "Edge") {
+                QMessageBox::warning(
+                    this,
+                    tr("Selection error"),
+                    tr("Only faces (3D) or edges (2D) can be picked")
+                );
                 return;
             }
             for (auto itr = std::ranges::find(SubElements.begin(), SubElements.end(), subName);
